@@ -30,8 +30,28 @@ class Entity:
         else:
             return self.damage
 
+    #func take damage with using protection
+    def total_take_damage(self, dmg_received):
+        if self.inventory is not None and self.inventory.items_slots["armor"] is not None:
+            absorbed = min(self.inventory.items_slots["armor"].defender, dmg_received * 0.4)
+            self.inventory.items_slots["armor"].defender -= absorbed
+            res = dmg_received - absorbed
+
+            if res > 0:
+                absorbed = min(self.defender, res)
+                self.defender -= absorbed
+                return res - absorbed
+            else:
+                return res
+        else:
+            absorbed = min(self.defender, dmg_received * 0.4)
+            self.defender -= absorbed
+            return dmg_received - absorbed
+
+
     #Метод получения урона и вычитания из хп, его суммы
     def take_damage(self, dmg_received, enemy):
+        dmg_received = self.total_take_damage(dmg_received)
         #Цикл проверки есть ли защита у сущности и выбор ответного действия на атаку
         while True:
             #Сама проверка активной защиты у сущности
@@ -67,11 +87,11 @@ class Entity:
             print(f"Так как вы не смогли применить защиту, {enemy.name} наносит {dmg_received * 2} урона. У вас осталось {self.hp} здоровья.")
             enemy.counter += 1
 
-    #метод зашиты (доработать логику)
+    #func protection
     def defender_func(self, entity):
-        #рандомный шанс
+        #random choice
         choice = random.randint(1, 100)
-        #проверка урона атакующего и шанса, если шанс будет больше 65% то выполняется защита, а если нет, то двойная атака
+        #check protection status
         if choice >= 65:
             self.status_action["defender action"] = True
             print(f"{self.name} поставил защиту.")
@@ -94,8 +114,16 @@ class Entity:
     #Метод вывода статистики сущности которая передаётся в качестве параметра
     @staticmethod
     def output_info(entity):
+        if entity.inventory is not None and entity.inventory.items_slots["armor"] is not None:
+            armor = entity.inventory.items_slots["armor"].defender
+        else:
+            armor = None
+
+
         print(f"""
                 Информация {entity.name}
                 -HP: {entity.hp}
                 -Damage: {entity.damage}
+                -Protection: {entity.defender}
+                -Armor protection: {armor}
                 """)
