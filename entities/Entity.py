@@ -3,14 +3,14 @@ import random
 #родительский класс для всех сущностей
 class Entity:
     #определение параметров при создании объекта
-    def __init__(self, name = None, type_obj = None, hp = None, defender = 0, damage = None, inventory = None):
+    def __init__(self, name = None, type_obj = None, hp = None, defender = 0, damage = None, inventory = None, counter = 0):
         self.name = name
         self.type_obj = type_obj
         self.hp = hp
         self.nominal_hp = hp
         self.defender = defender
         self.damage = damage
-        self.counter = 0
+        self.counter = counter
         self.inventory = inventory
 
         #Container for entity effects
@@ -23,12 +23,17 @@ class Entity:
             "ult":None
         }
 
-    #Метод подсчета наносимого урона с учетом всех характеристик и эффектов
+    #Метод подсчета наносимого урона с учетом предметов (пока незадействован)
     def total_dmg(self):
         if self.inventory is not None and self.inventory.items_slots["weapon"] is not None:
             return self.damage + self.inventory.items_slots["weapon"].dmg
         else:
             return self.damage
+
+    #func take damage from all effects on self object
+    def take_damage_effects(self):
+        for index in range(len(self.effects)):
+            self.effects[index].using()
 
     #func take damage with using protection
     def total_take_damage(self, dmg_received):
@@ -51,7 +56,6 @@ class Entity:
 
     #Метод получения урона и вычитания из хп, его суммы
     def take_damage(self, dmg_received, enemy):
-        dmg_received = self.total_take_damage(dmg_received)
         #Цикл проверки есть ли защита у сущности и выбор ответного действия на атаку
         while True:
             #Сама проверка активной защиты у сущности
@@ -65,7 +69,11 @@ class Entity:
 
             #Поверка кем является сущность по типу и соответственно, игрок сам вводит вариант действия, а если сущность является с ии, то выполняется алгоритм ии
             if self.type_obj == "player":
-                choice = int(input(f"{enemy.name} готовится нанести удар, но вы можете заблокировать его. Блокировать? 1 - да, 2 - нет: "))
+                try:
+                    choice = int(input(f"{enemy.name} готовится нанести удар, но вы можете заблокировать его. Блокировать? 1 - да, 2 - нет: "))
+                except ValueError:
+                    print("Неверный ввод. Вы должны указать число в выборе")
+                    continue
             else:
                 choice = self.bot.answer()
 
@@ -78,6 +86,8 @@ class Entity:
                 print("Неверный ввод. Ведите только представлений выбор.")
 
         #Если защита не активировалась, то идёт нанесение урона (будет немного доработано)
+        dmg_received = self.total_take_damage(dmg_received)
+
         if self.status_action["defender action"] is None:
             self.hp -= dmg_received
             print(f"{enemy.name} наносит {dmg_received} урона. У вас осталось {self.hp} здоровья.")
@@ -86,6 +96,8 @@ class Entity:
             self.hp -= dmg_received * 2
             print(f"Так как вы не смогли применить защиту, {enemy.name} наносит {dmg_received * 2} урона. У вас осталось {self.hp} здоровья.")
             enemy.counter += 1
+
+        self.take_damage_effects()
 
     #func protection
     def defender_func(self, entity):
@@ -106,7 +118,6 @@ class Entity:
     def ult(self, entity):
         print(f"У {self.name} отсутствует ульта")
 
-
     #Каркас метода алгоритма атаки сущностей
     def auto_action(self, enemy):
         pass
@@ -119,6 +130,10 @@ class Entity:
         else:
             armor = None
 
+        if entity.effects:
+            effects_text = "\n".join(f"- {effect}" for effect in entity.effects)
+        else:
+            effects_text = "Effects is none."
 
         print(f"""
                 Информация {entity.name}
@@ -126,4 +141,6 @@ class Entity:
                 -Damage: {entity.damage}
                 -Protection: {entity.defender}
                 -Armor protection: {armor}
+                                Effects:
+                {effects_text}
                 """)
