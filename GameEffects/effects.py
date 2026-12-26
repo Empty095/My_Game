@@ -38,11 +38,12 @@ class Effect:
             return
         else: #script job for working effects on entity
             if self.ageing_work: #if is counter on effect
-                if parameters["type"] == "debuff" or parameters["hp"] == 0:
+                if parameters["type"] == "debuff":
                     if self.entity.hp > 0:
                         self.entity.hp -= parameters["hp"]
                     else:
                         self.entity.hp = 0
+                        return
                 elif parameters["type"] == "healing":
                     self.entity.hp += parameters["hp"]
             else: #if is not used counter on effect (first start)
@@ -50,6 +51,7 @@ class Effect:
                     case "buff": #using at effect type "buff"
                         self.entity.damage += parameters["damage"]
                         self.entity.defender += parameters["defender"]
+                        print(parameters["message"])
                     case "debuff": #using at effect type "debuff"
                         self.entity.damage -= parameters["damage"]
                         self.entity.defender -= parameters["defender"]
@@ -57,8 +59,10 @@ class Effect:
                             self.entity.hp -= parameters["hp"]
                         else:
                             self.entity.hp = 0
+                        print(parameters["message"])
                     case "healing": #using at effect type "healing"
                         self.entity.hp += parameters["hp"]
+                        print(parameters["message"])
 
                 #starting counter effect
                 self.ageing_work = True
