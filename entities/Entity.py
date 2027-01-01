@@ -86,15 +86,15 @@ class Entity:
                 print("Неверный ввод. Ведите только представлений выбор.")
 
         #Если защита не активировалась, то идёт нанесение урона (будет немного доработано)
-        dmg_received = self.total_take_damage(dmg_received)
-
         if self.status_action["defender action"] is None:
-            self.hp -= dmg_received
-            print(f"{enemy.name} наносит {dmg_received} урона. У вас осталось {self.hp} здоровья.")
+            res = self.total_take_damage(dmg_received)
+            self.hp -= res
+            print(f"{enemy.name} наносит {res} урона. У вас осталось {self.hp} здоровья.")
             enemy.counter += 1
         elif self.status_action["defender action"] is False:
-            self.hp -= dmg_received * 2
-            print(f"Так как вы не смогли применить защиту, {enemy.name} наносит {dmg_received * 2} урона. У вас осталось {self.hp} здоровья.")
+            double_dmg = self.total_take_damage(dmg_received * 2)
+            self.hp -= double_dmg
+            print(f"Так как вы не смогли применить защиту, {enemy.name} наносит {double_dmg} урона. У вас осталось {self.hp} здоровья.")
             enemy.counter += 1
 
         self.take_damage_effects()
