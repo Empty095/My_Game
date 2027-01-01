@@ -35,6 +35,9 @@ class Entity:
         for index in range(len(self.effects)):
             self.effects[index].using()
 
+            if self.effects[index].exists is False:
+                self.effects.pop(index)
+
     #func take damage with using protection
     def total_take_damage(self, dmg_received):
         if self.inventory is not None and self.inventory.items_slots["armor"] is not None:
@@ -95,6 +98,8 @@ class Entity:
             double_dmg = self.total_take_damage(dmg_received * 2)
             self.hp -= double_dmg
             print(f"Так как вы не смогли применить защиту, {enemy.name} наносит {double_dmg} урона. У вас осталось {self.hp} здоровья.")
+
+            self.status_action["defender action"] = None
             enemy.counter += 1
 
         self.take_damage_effects()
@@ -131,7 +136,7 @@ class Entity:
             armor = None
 
         if entity.effects:
-            effects_text = "\n".join(f"- {effect}" for effect in entity.effects)
+            effects_text = "\n".join(f"- {effect.name_effect}" for effect in entity.effects)
         else:
             effects_text = "Effects is none."
 

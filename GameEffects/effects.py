@@ -15,6 +15,7 @@ class Effect:
         self.entity = entity
         self.name_effect = name_effect
         self.ageing_work = False
+        self.exists = True
 
 
     #this func is using of activate effect at entity
@@ -35,6 +36,7 @@ class Effect:
                     self.entity.defender += parameters["defender"]
 
             parameters["counter"] = None
+            self.exists = False
             return
         else: #script job for working effects on entity
             if self.ageing_work: #if is counter on effect
