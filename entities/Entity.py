@@ -92,17 +92,20 @@ class Entity:
         if self.status_action["defender action"] is None:
             res = self.total_take_damage(dmg_received)
             self.hp -= res
-            print(f"{enemy.name} наносит {res} урона. У вас осталось {self.hp} здоровья.")
             enemy.counter += 1
         elif self.status_action["defender action"] is False:
-            double_dmg = self.total_take_damage(dmg_received * 2)
-            self.hp -= double_dmg
-            print(f"Так как вы не смогли применить защиту, {enemy.name} наносит {double_dmg} урона. У вас осталось {self.hp} здоровья.")
+            res = self.total_take_damage(dmg_received * 2)
+            self.hp -= res
+            print("Вы не смогли применить защиту.")
 
             self.status_action["defender action"] = None
             enemy.counter += 1
 
         self.take_damage_effects()
+
+        if self.hp <= 0:
+            self.hp = 0
+        print(f"{enemy.name} наносит {res} урона. У вас осталось {self.hp} здоровья.")
 
     #func protection
     def defender_func(self, entity):
