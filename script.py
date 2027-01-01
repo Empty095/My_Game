@@ -86,14 +86,18 @@ class Game:
                 elif choice == 1:
                     #Выбор противника: сущность под управлением бота
                     self.random_enemies()
-                    print(f"Ваш противник {self.Enemy.name}. \nВы принимаете бой?")
-                    var = input("Да/Нет: ")
-                    if var == "Да":
-                        break
-                    #Не работает и находится на стадии разработки
-                    elif var == "Нет":
-                        self.choice_varNo = random.randint(1, 100)
-                        break
+                    while True:
+                        print(f"Ваш противник {self.Enemy.name}. \nВы принимаете бой?")
+                        var = input("Да/Нет: ")
+                        if var == "Да":
+                            break
+                        # Не работает и находится на стадии разработки
+                        elif var == "Нет":
+                            self.choice_varNo = random.randint(1, 100)
+                            break
+                        else:
+                            print("Введите только предоставленные варианты выбора")
+                    break
                 else:
                     print("Выберете только те числа которые перечислены.")
             except ValueError:

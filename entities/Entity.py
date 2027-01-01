@@ -35,6 +35,9 @@ class Entity:
         for index in range(len(self.effects)):
             self.effects[index].using()
 
+            if self.effects[index].exists is False:
+                self.effects.pop(index)
+
     #func take damage with using protection
     def total_take_damage(self, dmg_received):
         if self.inventory is not None and self.inventory.items_slots["armor"] is not None:
@@ -86,18 +89,23 @@ class Entity:
                 print("Неверный ввод. Ведите только представлений выбор.")
 
         #Если защита не активировалась, то идёт нанесение урона (будет немного доработано)
-        dmg_received = self.total_take_damage(dmg_received)
-
         if self.status_action["defender action"] is None:
-            self.hp -= dmg_received
-            print(f"{enemy.name} наносит {dmg_received} урона. У вас осталось {self.hp} здоровья.")
+            res = self.total_take_damage(dmg_received)
+            self.hp -= res
             enemy.counter += 1
         elif self.status_action["defender action"] is False:
-            self.hp -= dmg_received * 2
-            print(f"Так как вы не смогли применить защиту, {enemy.name} наносит {dmg_received * 2} урона. У вас осталось {self.hp} здоровья.")
+            res = self.total_take_damage(dmg_received * 2)
+            self.hp -= res
+            print("Вы не смогли применить защиту.")
+
+            self.status_action["defender action"] = None
             enemy.counter += 1
 
         self.take_damage_effects()
+
+        if self.hp <= 0:
+            self.hp = 0
+        print(f"{enemy.name} наносит {res} урона. У вас осталось {self.hp} здоровья.")
 
     #func protection
     def defender_func(self, entity):
@@ -131,7 +139,7 @@ class Entity:
             armor = None
 
         if entity.effects:
-            effects_text = "\n".join(f"- {effect}" for effect in entity.effects)
+            effects_text = "\n".join(f"- {effect.name_effect}" for effect in entity.effects)
         else:
             effects_text = "Effects is none."
 
