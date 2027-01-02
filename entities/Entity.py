@@ -88,7 +88,7 @@ class Entity:
             else:
                 print("Неверный ввод. Ведите только представлений выбор.")
 
-        #Если защита не активировалась, то идёт нанесение урона (будет немного доработано)
+        #Если защита не активировалась, то идёт нанесение урона
         if self.status_action["defender action"] is None:
             res = self.total_take_damage(dmg_received)
             self.hp -= res
