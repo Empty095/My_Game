@@ -93,7 +93,12 @@ class Game:
                             break
                         # Не работает и находится на стадии разработки
                         elif var == "Нет":
-                            self.choice_varNo = random.randint(1, 100)
+                            choice_varNo = random.randint(1, 100)
+                            if choice_varNo <= 65:
+                                print(f"Вы не смлогли уйти от врага и он вам навязал бой.")
+                            else:
+                                self.random_enemies()
+                                print(f"Вы скрылись от прошлого врага, но вас встретил {self.Enemy.name} и не дал вам уйти. \nВаш противник {self.Enemy.name}.")
                             break
                         else:
                             print("Введите только предоставленные варианты выбора")
